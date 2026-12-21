@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang='fr'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<meta name='apple-mobile-web-app-capable' content='yes'>
+<meta name='theme-color' content='#070a14'>
+<title>NBA Arena</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 0%,#1b0f3a,#070a14 60%);color:#eaf6ff;font:600 16px system-ui,sans-serif;padding:28px 16px}
+h1{font-size:28px;letter-spacing:4px;text-transform:uppercase;margin:0 0 4px;color:#00f0ff;text-shadow:0 0 16px #00f0ff}
+.sub{color:#8fa0c8;margin-bottom:22px;font-size:12px;letter-spacing:2px}
+.box{background:#0e1430cc;border:1px solid #00f0ff55;border-radius:16px;padding:16px;box-shadow:0 0 24px #00f0ff22}
+input{width:100%;padding:14px;border-radius:12px;border:2px solid #ff2bd6;background:#070a14;color:#fff;font-size:18px;outline:none;box-shadow:0 0 14px #ff2bd655}
+button,a.btn{display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;font-size:15px;font-weight:800;letter-spacing:2px;text-transform:uppercase;text-align:center;text-decoration:none;color:#070a14;background:linear-gradient(90deg,#00f0ff,#b6ff00);box-shadow:0 0 18px #00f0ff88}
+a.alt{background:linear-gradient(90deg,#ff2bd6,#ffb300);box-shadow:0 0 18px #ff2bd688}
+a.third{background:linear-gradient(90deg,#8a5cff,#00f0ff);box-shadow:0 0 18px #8a5cff88}
+.chip{display:inline-block;margin:8px 8px 0 0;padding:8px 12px;border-radius:20px;background:#1a2250;color:#00f0ff;font-size:14px}
+.lab{color:#8fa0c8;font-size:12px;letter-spacing:2px;margin-top:6px}
+.name{font-size:20px;color:#b6ff00;text-shadow:0 0 10px #b6ff0088;margin:14px 0 2px}
+</style>
+</head>
+<body>
+<h1>NBA Arena</h1>
+<div class='sub'>MOYENNES DE POINTS PAR MATCH</div>
+<div class='box'>
+<input id='n' placeholder='Nom du joueur (ex : Pascal Siakam)' autocomplete='off' autocapitalize='words'>
+<button id='go'>Chercher</button>
+<div id='out'></div>
+</div>
+<div class='box' style='margin-top:14px'>
+<div class='lab'>DERNIÈRES RECHERCHES</div>
+<div id='h'></div>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+let H=JSON.parse(localStorage.getItem('nbaH')||'[]');
+const slug=s=>s.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function drawH(){
+  $('h').innerHTML=H.map(x=>`<span class='chip' data-n='${x}'>${x}</span>`).join('')||'<span class=\'lab\'>Rien pour l\'instant</span>';
+  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{$('n').value=c.dataset.n;go()});
+}
+function go(){
+  const name=$('n').value.trim();
+  if(!name)return;
+  const s=slug(name);
+  const q=x=>'https://www.statmuse.com/nba/ask/'+s+'-'+x;
+  $('out').innerHTML=`<div class='name'>${name}</div>`+
+   `<a class='btn' target='_blank' href='${q('points-per-game-this-season')}'>Moyenne cette saison</a>`+
+   `<a class='btn alt' target='_blank' href='${q('points-per-game-last-season')}'>Moyenne saison dernière</a>`+
+   `<a class='btn third' target='_blank' href='${q('stats-last-10-games')}'>10 derniers matchs</a>`;
+  H=[name,...H.filter(x=>x!==name)].slice(0,8);
+  localStorage.setItem('nbaH',JSON.stringify(H));
+  drawH();
+}
+$('go').onclick=go;
+$('n').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+drawH();
+</script>
+</body>
+</html>
